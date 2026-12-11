@@ -27,12 +27,12 @@
 ## 更新するとき
 
 - ゲームを更新したら `index.html` と `sw.js` を再アップロードする（アイコンやmanifestが変わったときはそれらも）
-- その際 `sw.js` の `CACHE_NAME` のバージョン番号を必ず上げる（現在：`sakuna-pachislot-pwa-v1`）。上げないと古いキャッシュが表示され続けることがあります
+- その際 `sw.js` の `CACHE_NAME` のバージョン番号を必ず上げる（現在：`sakuna-pachislot-pwa-v2`）。上げないと古いキャッシュが表示され続けることがあります
 - インストール済みアプリは、次回起動時（オンライン時）に新しいバージョンへ更新されます
 
 ## ファイル構成
 
 - `index.html` … ゲーム本体（画像等は埋め込み済みで自己完結）
 - `manifest.webmanifest` … PWAマニフェスト
-- `sw.js` … オフライン用Service Worker（CACHE_NAME: `sakuna-pachislot-pwa-v1`）
+- `sw.js` … オフライン用Service Worker（CACHE_NAME: `sakuna-pachislot-pwa-v2`）
 - `icon-192.png` / `icon-512.png` … アプリアイコン
