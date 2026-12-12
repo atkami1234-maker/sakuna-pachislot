@@ -1092,6 +1092,7 @@
     <h2>確率解析（全公開）</h2>
     <p>内部抽選はレバーONの瞬間に決定。有効ラインは3枚掛けで上段・中段・下段・斜め2本の5ライン。リールは21コマ、停止ボタンから最大4コマ滑らせて当選図柄をいずれかのラインに引き込む。目押しがずれれば小役を取りこぼす（ボーナスのフラグは揃うまで持ち越し）。機械割は目押し完璧想定（カニ取得約2/3、REGビタ押し上乗せ除く）で各設定600万ゲームを回したシミュレーション実測値。</p>
     <div id="analysisTable"></div>
+    <p>設定は日替わりで表示されない（配分は設定1〜6＝15／20／25／20／12／8%、期待機械割約99.9%）。リロード・データリセットではその日の設定は変わらない。</p>
     <p>BIGは24ゲームで約240枚、REGは10ゲームで約96枚の獲得（差枚）。ボーナス中はケーキ揃いで15枚。ボーナス後はRT「ふぁみりあタイム」（BIG後32G／REG後16G）に突入し、むーちゃん（リプレイ）が約1/2.1、ティーカップが通常の2倍の出現率になる。</p>
     <h2 style="margin-top:16px">リール配列（21コマ×3リール）</h2>
     <p>リボン・足跡は各リール2個、ケーキ左6個・中5個・右5個、むーちゃん左4個・中5個・右5個、オムライス・ティーカップは各リール2個、カニは左リールのみ2個、たまおねは各リール1個、ハートは中・右リール各2個。ケーキとむーちゃんは左→中→右の順に止めれば取りこぼしなし、リボン・足跡・オムライス・ティーカップは目押し±1コマ程度のずれなら滑り制御でラインに引き込まれる（全プレス位置で検証済み）。</p>
@@ -1103,7 +1104,7 @@
 
   <section class="panel" id="panel-sim">
     <h2>高速シミュレーター</h2>
-    <p>8000ゲーム（ボーナス中・RT中を含む総ゲーム数）を一気に回す。目押しは完璧想定（ケーキ・むーちゃん・オムライス・ティーカップは全て取得、カニは約2/3取得、ボーナスは小役を消化してから揃える。REG中のビタ押し上乗せは含まない）。</p>
+    <p>8000ゲーム（ボーナス中・RT中を含む総ゲーム数）を一気に回す。目押しは完璧想定（ケーキ・むーちゃん・オムライス・ティーカップは全て取得、カニは約2/3取得、ボーナスは小役を消化してから揃える。REG中のビタ押し上乗せは含まない）。シミュレーションの設定は実行ごとに日替わり配分（設定1〜6＝15／20／25／20／12／8%）から独立に抽選され、当日の設定とは無関係。</p>
     <button class="wide-btn" id="btnSim">8000ゲーム回す</button>
     <div class="sim-result" id="simResult" style="display:none">
       <div class="d"><small>差枚</small><b id="sDiff">0</b></div>
@@ -1127,7 +1128,8 @@
     <p><b>ふぁみりあタイム：</b>ボーナス後のRTゾーン（BIG後32G／REG後16G）。配信部屋でコメントが流れ、むーちゃん（リプレイ）とティーカップの出現率が上がってコインが減りにくい。その間にボーナスを引けば連チャン。ティーカップが揃うとRTゲーム数の上乗せ抽選がある。</p>
     <p><b>ステージと予告：</b>通常時はメイド喫茶／配信部屋（高確示唆）／水族館（前兆）／和室の4ステージ。足跡が画面を横切る（弱）、リボンが結ばれる（中）、猫耳がピクッと動く（強）の予告や、レバーONの遅れ・無音スタートは期待度アップのサイン。</p>
     <p><b>BIG／REG中：</b>BIG中は歌枠ライブ風の演出。REG中はお給仕演出に加え、左リールのティーカップを中段ラインにビタ押し（滑りなしでピタリ）できると、ふぁみりあタイム上乗せ抽選に挑戦できる。</p>
-    <p><b>ボーナス終了画面：</b>ケーキの数が多いほど高設定期待度アップ。たまおねの出現、誕生日12月2日にちなんだ「1202」表示は最高クラスの示唆。隅のちくわの磯辺揚げは、1本で高設定示唆（弱）、山盛りなら設定6濃厚。</p>
+    <p><b>設定：</b>設定は日替わりで、その日の設定は表示されない。リロードやデータリセットでもその日は変わらず、日付が変わると抽選し直される。配分は設定1〜6＝15／20／25／20／12／8%で、期待機械割は約99.9%。ケーキ確率やボーナス合算、終了画面の示唆から「今日の台」を推測して遊ぼう。</p>
+    <p><b>ボーナス終了画面：</b>ケーキの数が多いほど高設定期待度アップ。ただしブレが大きいので、1回で決めつけず複数回の傾向で見るのがおすすめ。たまおねの出現、誕生日12月2日にちなんだ「1202」表示は最高クラスの示唆。隅のちくわの磯辺揚げは、1本で高設定示唆（弱）、山盛りなら設定6濃厚。</p>
     <p>コインは無料で補充でき、現金や景品との交換はありません。天井はありません。</p>
   </section>
 
@@ -1226,6 +1228,28 @@ var SETTINGS=[
   {big:280,reg:382,cake:6.85,ratio:99.9},{big:270,reg:362,cake:6.70,ratio:102.5},
   {big:255,reg:336,cake:6.55,ratio:105.7},{big:235,reg:308,cake:6.35,ratio:109.8}
 ];
+/* daily setting: decided once at startup from the local date, never shown.
+   Distribution 15/20/25/20/12/8% (expected payout ratio 99.9%, same feel as
+   the old fixed setting 3; setting 6 about 1 day in 12.5). The date string
+   is hashed with FNV-1a plus a murmur3 finalizer so consecutive days are
+   decorrelated; verified over 2020-2035 (5,844 days): shares
+   14.8/20.1/25.2/20.0/12.1/7.8%, same-as-yesterday 18.8% (expected 18.6%),
+   lag-1 correlation -0.006. Reloading keeps the day's setting because the
+   seed is the date itself (no storage); data reset keeps it too. */
+var SETTING_DIST=[0.15,0.20,0.25,0.20,0.12,0.08];
+function settingFromU(u){
+  var acc=0;
+  for(var i=0;i<6;i++){ acc+=SETTING_DIST[i]; if(u<acc)return i; }
+  return 5;
+}
+function dailySetting(now){
+  var d=now||new Date();
+  var key=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+  var h=0x811c9dc5;
+  for(var i=0;i<key.length;i++){ h^=key.charCodeAt(i); h=Math.imul(h,0x01000193); }
+  h^=h>>>16; h=Math.imul(h,0x85ebca6b); h^=h>>>13; h=Math.imul(h,0xc2b2ae35); h^=h>>>16;
+  return settingFromU((h>>>0)/4294967296);
+}
 var CRAB=1/45, OMU=1/110, TEA=1/48, REPLAY=1/9.5, RT_REPLAY=1/2.1, FREEZE=1/8192;
 var OV_BIG=OMU*0.15+CRAB*0.035, OV_REG=OMU*0.10+CRAB*0.025;
 
@@ -1748,7 +1772,7 @@ function freshState(setting){
     auto:false, fast:false
   };
 }
-S=freshState(2);
+S=freshState(dailySetting()); /* today's setting, fixed until the date changes */
 var reels=[0,1,2].map(function(i){
   return {idx:i,pos:[3,10,17][i],spinning:false,stopping:false,finalPos:0,stopFrom:0,stopStart:0,
           finalCenter:0,window:null,cells:[],autoPress:null,autoArmed:false,autoMinTime:0};
@@ -1773,8 +1797,8 @@ reels.forEach(function(reel){
 $("pawTrail").innerHTML=PAW_SVG()+PAW_SVG()+PAW_SVG()+PAW_SVG()+PAW_SVG();
 $("ribbonPop").innerHTML=SYM.R.svg;
 $("freezeTama").innerHTML=SYM.L.svg;
-/* the setting is held internally only: no selector UI and no display of
-   the current value anywhere; players infer it from play and end screens */
+/* the daily setting is held internally only: no selector UI and no display
+   of the current value anywhere; players infer it from play and end screens */
 /* analysis table */
 (function(){
   var html="<table><tr><th>設定</th><th>BIG</th><th>REG</th><th>合算</th><th>ケーキ</th><th>機械割</th></tr>";
@@ -2490,10 +2514,17 @@ function runFreeze(done){
   },3000);
 }
 /* end screen: setting suggestion
-   cakes count / clione / 1202 / chikuwa isobeage (1 = weak hint, mountain = setting 6) */
+   cakes count / clione / 1202 / chikuwa isobeage (1 = weak hint, mountain = setting 6).
+   Cake count noise is deliberately wide (mean 1.0+0.5*s, sd 1.15, bell-shaped
+   via sum of 3 uniforms) so the distributions overlap heavily:
+   P(>=4 cakes) rises 1.2% (setting 1) to 50% (setting 6), P(5) 0% to 20%,
+   and P(0) falls 34% to 0.1%, so a big count is a strong hint but one
+   screen never pins the setting band down. The rare badges
+   (clione / 1202 / chikuwa) keep their one-sided asymmetry. */
 function showSuggestion(finished){
   var s=S.setting;
-  var cakes=Math.max(0,Math.min(5,Math.round(0.6+s*0.62+(Math.random()*2-1)*1.1)));
+  var cakeNoise=(Math.random()+Math.random()+Math.random()-1.5)*2.3;
+  var cakes=Math.max(0,Math.min(5,Math.round(1.0+s*0.5+cakeNoise)));
   var clione=Math.random()<(0.015+s*0.028);
   var is1202=Math.random()<([0.001,0.002,0.004,0.01,0.03,0.08][s]);
   var mountain=Math.random()<([0.002,0.004,0.008,0.02,0.045,0.10][s]);
@@ -2701,7 +2732,7 @@ document.addEventListener("keydown",function(e){
 });
 function resetData(){
   if(S.phase!=="idle"||leverUI.dragging||leverUI.mode==="pull")return;
-  var auto=S.auto,fast=S.fast,setting=S.setting; /* internal setting is kept, never shown */
+  var auto=S.auto,fast=S.fast,setting=S.setting; /* data reset keeps today's setting */
   stopBGM(); stopReelLoop();
   resetLever();
   S=freshState(setting); S.auto=auto; S.fast=fast;
@@ -2766,9 +2797,11 @@ document.querySelectorAll(".tab").forEach(function(tab){
     updateHUD();
   };
 });
-/* simulator: mirrors the real lottery incl. RT and tea extension */
+/* simulator: mirrors the real lottery incl. RT and tea extension.
+   Its setting is drawn independently from the daily distribution on every
+   run, never today's setting, so repeated runs cannot leak/reverse it. */
 $("btnSim").onclick=function(){
-  var setting=S.setting, totalGames=8000;
+  var setting=settingFromU(Math.random()), totalGames=8000;
   var bet=0,pay=0,big=0,reg=0,cake=0,normal=0,diff=0,hist=[0];
   var flag=null,bonus=null,left=0,rt=0,freezeRT=false,since=0,maxHamari=0,maxDiff=0;
   for(var g=0;g<totalGames;g++){
@@ -2815,7 +2848,7 @@ $("btnSim").onclick=function(){
   $("sHamari").textContent=maxHamari+"G";
   $("sMax").textContent=fmt(maxDiff);
   $("simNote").textContent="8000ゲーム（通常"+normal.toLocaleString("ja-JP")+
-    "ゲーム＋ボーナス中、RT込み）。回すたびに結果は変わる。";
+    "ゲーム＋ボーナス中、RT込み）。設定は実行ごとに配分から独立に抽選され、当日の設定とは無関係。回すたびに結果は変わる。";
   drawGraph($("simGraph"),hist);
 };
 
