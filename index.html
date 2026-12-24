@@ -1120,7 +1120,7 @@
     <p><b>BIG／REG中：</b>BIG中は歌枠ライブ風の演出。REG中はお給仕演出に加え、左リールのティーカップを中段ラインにビタ押し（滑りなしでピタリ）できると、ふぁみりあタイム上乗せ抽選に挑戦できる。</p>
     <p><b>設定：</b>設定は日替わりで、その日の設定は表示されない。リロードやデータリセットでもその日は変わらず、日付が変わると抽選し直される。配分は設定1〜6＝15／20／25／20／12／8%で、期待機械割は約99.9%。ケーキ確率やボーナス合算、終了画面の示唆から「今日の台」を推測して遊ぼう。</p>
     <p><b>ボーナス終了画面：</b>ケーキの数が多いほど高設定期待度アップ。ただしブレが大きいので、1回で決めつけず複数回の傾向で見るのがおすすめ。たまおねの出現、誕生日12月2日にちなんだ「1202」表示は最高クラスの示唆。隅のちくわの磯辺揚げは、1本で高設定示唆（弱）、山盛りなら設定6濃厚。</p>
-    <p>コインは無料で補充でき、現金や景品との交換はありません。天井はありません。</p>
+    <p>コインは無料で補充でき、現金や景品との交換はありません。天井はありません。クレジット・差枚などのプレイ状態は保存されないので、ページを再読込すると初期状態に戻ります（その日の設定は日付から決まるため、再読込しても変わりません）。</p>
   </section>
 
   <div class="foot">結城さくな 〜一流の猫メイドへの道〜（試作）<br>
@@ -1218,7 +1218,7 @@ var SETTINGS=[
   {big:280,reg:382,cake:6.85,ratio:99.9},{big:270,reg:362,cake:6.70,ratio:102.5},
   {big:255,reg:336,cake:6.55,ratio:105.7},{big:235,reg:308,cake:6.35,ratio:109.8}
 ];
-/* daily setting: decided once at startup from the local date, never shown.
+/* daily setting: decided from the local date (re-drawn when the date changes, incl. midnight rollover), never shown.
    Distribution 15/20/25/20/12/8% (expected payout ratio 99.9%, same feel as
    the old fixed setting 3; setting 6 about 1 day in 12.5). The date string
    is hashed with FNV-1a plus a murmur3 finalizer so consecutive days are
