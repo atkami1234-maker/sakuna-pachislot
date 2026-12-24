@@ -1082,7 +1082,7 @@
     <h2>確率解析（全公開）</h2>
     <p>内部抽選はレバーONの瞬間に決定。有効ラインは3枚掛けで上段・中段・下段・斜め2本の5ライン。リールは21コマ、停止ボタンから最大4コマ滑らせて当選図柄をいずれかのラインに引き込む。目押しがずれれば小役を取りこぼす（ボーナスのフラグは揃うまで持ち越し）。機械割は目押し完璧想定（カニ取得約2/3、REGビタ押し上乗せ除く）で各設定600万ゲームを回したシミュレーション実測値。</p>
     <div id="analysisTable"></div>
-    <p>設定は日替わりで表示されない（配分は設定1〜6＝15／20／25／20／12／8%、期待機械割約99.9%）。リロード・データリセットではその日の設定は変わらない。</p>
+    <p>設定は日替わりで表示されない（配分は設定1〜6＝15／20／25／20／12／8%、期待機械割約99.9%）。リロード・データリセットではその日の設定は変わらない。なおクレジット・差枚などのプレイ状態は保存されず、ページを再読込すると初期状態に戻る。</p>
     <p>BIGは24ゲームで約240枚、REGは10ゲームで約96枚の獲得（差枚）。ボーナス中はケーキ揃いで15枚。ボーナス後はRT「ふぁみりあタイム」（BIG後32G／REG後16G）に突入し、むーちゃん（リプレイ）が約1/2.1、ティーカップが通常の2倍の出現率になる。</p>
     <h2 style="margin-top:16px">リール配列（21コマ×3リール）</h2>
     <p>リボン・足跡は各リール2個、ケーキ左6個・中5個・右5個、むーちゃん左4個・中5個・右5個、オムライス・ティーカップは各リール2個、カニは左リールのみ2個、たまおねは各リール1個、ハートは中・右リール各2個。ケーキとむーちゃんは左→中→右の順に止めれば取りこぼしなし、リボン・足跡・オムライス・ティーカップは目押し±1コマ程度のずれなら滑り制御でラインに引き込まれる（全プレス位置で検証済み）。</p>
@@ -1232,13 +1232,35 @@ function settingFromU(u){
   for(var i=0;i<6;i++){ acc+=SETTING_DIST[i]; if(u<acc)return i; }
   return 5;
 }
+function dateKey(d){
+  return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+}
 function dailySetting(now){
-  var d=now||new Date();
-  var key=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+  var key=dateKey(now||new Date());
   var h=0x811c9dc5;
   for(var i=0;i<key.length;i++){ h^=key.charCodeAt(i); h=Math.imul(h,0x01000193); }
   h^=h>>>16; h=Math.imul(h,0x85ebca6b); h^=h>>>13; h=Math.imul(h,0xc2b2ae35); h^=h>>>16;
   return settingFromU((h>>>0)/4294967296);
+}
+/* date the current setting belongs to; refreshDailySetting() rolls it over
+   when the local date has moved on. Deferred while a bonus is running or
+   pending or its flag is held (settingDateKey stays stale, so the next
+   lever commit after the bonus retries). */
+var settingDateKey=dateKey(new Date());
+function refreshDailySetting(){
+  var today=dateKey(new Date());
+  if(today===settingDateKey)return false;
+  if(typeof S!=="undefined"&&S&&(S.bonus||S.bonusPending||S.flag))return false;
+  settingDateKey=today;
+  if(typeof S!=="undefined"&&S)S.setting=dailySetting();
+  return true;
+}
+function scheduleDailySettingCheck(){
+  var now=new Date();
+  var next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,0,0,1);
+  var wait=Math.max(1000,next-now);
+  if(dateKey(now)!==settingDateKey)wait=Math.min(wait,60000);
+  setTimeout(function(){ refreshDailySetting(); scheduleDailySettingCheck(); },wait);
 }
 var CRAB=1/45, OMU=1/110, TEA=1/48, REPLAY=1/9.5, RT_REPLAY=1/2.1, FREEZE=1/8192;
 var OV_BIG=OMU*0.15+CRAB*0.035, OV_REG=OMU*0.10+CRAB*0.025;
@@ -2201,6 +2223,7 @@ function doBet(){
    threshold angle. Returns false when no game could start (e.g. no coins). */
 function commitLever(){
   if(S.phase!=="idle")return false;
+  refreshDailySetting(); /* date rolled over while open: new day's setting */
   audio();
   if(S.bet===0&&!doBet())return false;
   /* bonus pending starts now */
@@ -2722,7 +2745,9 @@ document.addEventListener("keydown",function(e){
 });
 function resetData(){
   if(S.phase!=="idle"||leverUI.dragging||leverUI.mode==="pull")return;
-  var auto=S.auto,fast=S.fast,setting=S.setting; /* data reset keeps today's setting */
+  var auto=S.auto,fast=S.fast;
+  settingDateKey=dateKey(new Date());
+  var setting=dailySetting();
   stopBGM(); stopReelLoop();
   resetLever();
   S=freshState(setting); S.auto=auto; S.fast=fast;
@@ -2868,6 +2893,10 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 window.addEventListener("resize",function(){renderReels();updateHUD();});
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden)refreshDailySetting();
+});
+scheduleDailySettingCheck();
 renderReels();
 updateHUD(0);
 requestAnimationFrame(loop);
@@ -2887,7 +2916,7 @@ requestAnimationFrame(loop);
       bar.setAttribute("role", "status");
       bar.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:2147483000;max-width:min(92vw,480px);background:rgba(24,16,28,.96);color:#fdf2f7;border:1px solid rgba(255,170,205,.65);border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.45);display:flex;gap:10px;align-items:center";
       var text = document.createElement("span");
-      text.textContent = "新しいバージョンがあります。再読み込みすると更新されます（保存データはそのままです）。プレイ中のゲームが終わってから再読み込みしてください。";
+      text.textContent = "新しいバージョンがあります。再読み込みすると更新されます（プレイ状態は保存されないため、再読み込みで初期状態に戻ります）。プレイ中のゲームが終わってから再読み込みしてください。";
       var btn = document.createElement("button");
       btn.type = "button";
       btn.textContent = "再読み込み";
