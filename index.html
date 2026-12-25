@@ -1343,7 +1343,7 @@ document.addEventListener("visibilitychange",function(){
   if(document.hidden)suspendAudio();
   else resumeAudio();
 });
-var reelLoop=null;
+var reelLoop=null, silentReelTimer=null;
 function volumeGain(v){ return Math.pow(Math.max(0,Math.min(100,v))/100,1.7)*0.95; }
 function applyVolume(){
   if(!master)return;
@@ -1484,6 +1484,9 @@ function startReelLoop(){
 function updateReelLoop(remaining){
   if(!reelLoop)return;
   reelLoop.gain.gain.setTargetAtTime(0.012+0.011*remaining,AC.currentTime,0.05);
+}
+function clearSilentReelTimer(){
+  if(silentReelTimer){clearTimeout(silentReelTimer);silentReelTimer=null;}
 }
 function stopReelLoop(){
   if(!reelLoop)return;
@@ -2150,7 +2153,7 @@ function stopReel(i){
   SFX.stop(i); buzz(12);
   var remaining=reels.filter(function(r){return r.spinning;}).length;
   if(remaining>0){ updateReelLoop(remaining); checkTenpaiSound(); }
-  else stopReelLoop();
+  else{ clearSilentReelTimer(); stopReelLoop(); }
   var el=$("reel"+i);
   el.classList.remove("spinning","shake"); void el.offsetWidth; el.classList.add("shake");
   var cab=$("cabinet");
@@ -2353,6 +2356,7 @@ function commitLever(){
   return true;
 }
 function startReels(fromFreeze){
+  clearSilentReelTimer(); /* a previous game's delayed start must not fire into this one */
   S.phase="spinning";
   ensureLoop();
   reels.forEach(function(r){
@@ -2366,7 +2370,14 @@ function startReels(fromFreeze){
     lcd(stageName(),"無音スタート…","静まり返る店内。何かが起きる予感。");
   }
   if(S.delayKind==="silent"){setLcdFace("surprise",1300);
-    setTimeout(function(){if(S.phase==="spinning")startReelLoop();},1050);}
+    silentReelTimer=setTimeout(function(){
+      silentReelTimer=null;
+      /* phase alone is not enough: every reel may already be stopped with
+         settle() still pending, and starting the loop then would leave it
+         sounding through the wait for the next game */
+      var spinning=reels.filter(function(r){return r.spinning;}).length;
+      if(S.phase==="spinning"&&spinning>0){startReelLoop();updateReelLoop(spinning);}
+    },1050);}
   else if(S.delayKind==="delay")setLcdFace("surprise",1100);
   else if(!fromFreeze&&S.announceTiming!=="pre")setLcdFace(defaultFaceName());
   showYokoku();
@@ -2417,6 +2428,7 @@ function armAutoNext(){
 
 function settle(){
   if(S.phase!=="spinning")return;
+  clearSilentReelTimer(); stopReelLoop();
   S.phase="settling";
   var windows=reels.map(function(r){return r.window;});
   var wonLines=judgeLines(windows);
@@ -2527,7 +2539,8 @@ function settle(){
       if(S.inRT)S.chain++; else S.chain=1;
       S.bonusPending=bonusAligned; S.flag=null; S.flagAnnounced=false; S.since=0;
       /* keep any crab message already earned this game */
-      msgs=[bonusAligned==="BIG"?"リボン揃い！BIGボーナス！":"足跡揃い！REGボーナス！"].concat(msgs);
+      msgs=[S.internal.freeze?"たまおね揃い！BIGボーナス！":
+            bonusAligned==="BIG"?"リボン揃い！BIGボーナス！":"足跡揃い！REGボーナス！"].concat(msgs);
       sub=lineNote(bonusLines)+"で成立。"+(S.chain>1?S.chain+"連チャン！":"")+
           (bonusAligned==="BIG"?"歌枠ライブへ。次のレバーでボーナス開始。":"お給仕タイムへ。次のレバーでボーナス開始。");
       SFX.bonus(); buzz([40,50,40,50,80]);
@@ -2646,7 +2659,7 @@ function runFreeze(done){
   var ov=$("freezeOverlay"); ov.classList.add("on");
   openOverlayFocus("freezeOverlay","freezeCard");
   setLcdFace("smile");
-  freezeSilence=true; stopReelLoop(); silenceAmbience(1000);
+  freezeSilence=true; clearSilentReelTimer(); stopReelLoop(); silenceAmbience(1000);
   $("lamp").className="lamp rainbow";
   SFX.freeze(); buzz([60,80,60,80,120]);
   setTimeout(function(){SFX.crowd();SFX.lamp();},1000);
@@ -2923,7 +2936,7 @@ function resetData(){
      flag/bonus, so no deferral is needed here) */
   settingDateKey=dateKey(new Date());
   var setting=dailySetting();
-  stopBGM(); stopReelLoop();
+  stopBGM(); clearSilentReelTimer(); stopReelLoop();
   resetLever();
   S=freshState(setting); S.auto=auto; S.fast=fast;
   reels.forEach(function(r){r.spinning=false;r.stopping=false;r.window=null;
