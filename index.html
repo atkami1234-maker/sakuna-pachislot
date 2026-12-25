@@ -2898,8 +2898,16 @@ function resetLever(){
     var tick=Math.floor(Math.max(0,p)/0.2);
     if(tick>leverUI.lastTick&&p<LEVER_THRESHOLD)SFX.leverTick();
     leverUI.lastTick=tick;
+    var prevP=leverUI.p;
     setLeverP(p);
-    if(!leverUI.tripped&&p>=LEVER_THRESHOLD)tripLever();
+    /* trip only on a downward action: crossing the threshold from below,
+       or — when the lever was caught mid-return already past it after a
+       failed trip — a deliberate further pull down. Moving up while still
+       past the threshold must neither start a game nor consume the
+       re-trip, so the same drag can still pull down and trip. */
+    if(!leverUI.tripped&&p>=LEVER_THRESHOLD&&
+       (prevP<LEVER_THRESHOLD||(leverUI.startP>=LEVER_THRESHOLD&&dy>=8)))
+      tripLever();
     e.preventDefault();
   });
   function endDrag(e,cancelled){
@@ -2907,7 +2915,11 @@ function resetLever(){
     leverUI.dragging=false;
     el.classList.remove("grabbing");
     var dy=e.clientY-leverUI.startY, dur=performance.now()-leverUI.startTime;
-    var isTap=!cancelled&&!leverUI.tripped&&dur<=300&&leverUI.maxDy<=10&&Math.abs(dy)<=12;
+    /* a quick upward flick of a lever caught past the threshold is not a
+       tap: only a near-still release counts there (tap jitter at rest,
+       where startP is below the threshold, keeps the wider allowance) */
+    var isTap=!cancelled&&!leverUI.tripped&&dur<=300&&leverUI.maxDy<=10&&Math.abs(dy)<=12&&
+      (leverUI.startP<LEVER_THRESHOLD||dy>=-4);
     if(isTap)animateLeverPull(); /* tap: full throw, trip, spring home */
     else springLeverReturn(leverUI.tripped?1:Math.max(0.22,Math.min(1,leverUI.p)));
   }
