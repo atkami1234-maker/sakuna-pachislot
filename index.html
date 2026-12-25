@@ -2859,16 +2859,37 @@ function requestLeverPull(){
 }
 function resetLever(){
   cancelLeverAnim();
-  leverUI.dragging=false; leverUI.mode="idle";
+  leverUI.dragging=false; leverUI.pointerId=null; leverUI.mode="idle";
   leverUI.tripped=false; leverUI.gameStarted=false;
   $("btnLever").classList.remove("grabbing");
   setLeverP(0);
 }
 (function(){
   var el=$("btnLever");
+  /* missed-pointerup recovery: drop the drag and spring home without
+     ever starting a game, so the lever can never stay stuck grabbing */
+  function abortDrag(){
+    if(!leverUI.dragging)return;
+    leverUI.dragging=false; leverUI.pointerId=null;
+    el.classList.remove("grabbing");
+    springLeverReturn(leverUI.tripped?1:Math.max(0.22,Math.min(1,leverUI.p)));
+  }
   el.addEventListener("pointerdown",function(e){
-    if(leverUI.dragging||S.phase!=="idle")return;
     if(e.pointerType==="mouse"&&e.button!==0)return;
+    if(e.isPrimary===false)return;
+    if(leverUI.dragging){
+      if(e.pointerId!==leverUI.pointerId)return;
+      /* the same pointer pressing again means its previous pointerup
+         was missed: clear the stale drag, then fall through to a
+         fresh grab from the lever's current position */
+      leverUI.dragging=false; leverUI.pointerId=null;
+      el.classList.remove("grabbing");
+      if(S.phase!=="idle"){
+        springLeverReturn(leverUI.tripped?1:Math.max(0.22,Math.min(1,leverUI.p)));
+        return;
+      }
+    }
+    if(S.phase!=="idle")return;
     audio();
     cancelLeverAnim(); /* grabbing mid-return takes over from the spring */
     leverUI.mode="drag"; leverUI.dragging=true; leverUI.pointerId=e.pointerId;
@@ -2912,7 +2933,9 @@ function resetLever(){
   });
   function endDrag(e,cancelled){
     if(!leverUI.dragging||e.pointerId!==leverUI.pointerId)return;
-    leverUI.dragging=false;
+    /* releasing a non-left mouse button does not end the drag */
+    if(!cancelled&&e.pointerType==="mouse"&&e.button!==0)return;
+    leverUI.dragging=false; leverUI.pointerId=null;
     el.classList.remove("grabbing");
     var dy=e.clientY-leverUI.startY, dur=performance.now()-leverUI.startTime;
     /* a quick upward flick of a lever caught past the threshold is not a
@@ -2925,6 +2948,14 @@ function resetLever(){
   }
   el.addEventListener("pointerup",function(e){ endDrag(e,false); });
   el.addEventListener("pointercancel",function(e){ endDrag(e,true); });
+  /* missed pointerup/cancel fallbacks: if setPointerCapture failed,
+     releasing outside the lever is still caught on window (the second
+     fire is a no-op once dragging is cleared); capture loss and window
+     blur end the drag as a cancel, never as a tap */
+  window.addEventListener("pointerup",function(e){ endDrag(e,false); });
+  window.addEventListener("pointercancel",function(e){ endDrag(e,true); });
+  el.addEventListener("lostpointercapture",function(e){ endDrag(e,true); });
+  window.addEventListener("blur",abortDrag);
   el.addEventListener("contextmenu",function(e){ e.preventDefault(); });
 })();
 $("btnCoin").onclick=function(){
