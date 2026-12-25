@@ -7,6 +7,9 @@
 <link rel="icon" href="data:," />
 <title>結城さくな 〜一流の猫メイドへの道〜</title>
 <style>
+  @import url("https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap");
+  /* フォントは<link>でなく@importで読む：公開PWAの自己完結化で外部<link>が落ち、
+     公開版だけフォールバック書体になるのを防ぐため（style内はそのまま残る） */
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   :root{
     --plum:#1c0f2e; --plum2:#2a1745; --panel:#2e1a4d; --pink:#ff6fa5; --pink2:#ffb3cd;
@@ -15,7 +18,7 @@
   }
   html,body{margin:0;padding:0;background:
     radial-gradient(130% 55% at 50% -8%, #4a2168 0%, var(--plum) 58%) fixed, var(--plum);
-    color:var(--ink); font-family:"M PLUS Rounded 1c",sans-serif;}
+    color:var(--ink); font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;}
   body{padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));}
   button{font-family:inherit; cursor:pointer; min-height:2.25rem; touch-action:manipulation;}
   button:disabled{opacity:.45; cursor:default;}
@@ -178,7 +181,7 @@
   .led{background:linear-gradient(180deg,#0d0618,#170b2c);border:1px solid #4a2a75;border-radius:10px;
     padding:6px 10px;text-align:center;box-shadow:inset 0 2px 8px rgba(0,0,0,.9),inset 0 -1px 0 rgba(255,255,255,.08);}
   .led small{display:block;font-size:10px;letter-spacing:.24em;color:var(--sub);font-weight:800;}
-  .led b{font-family:Archivo,sans-serif;font-size:24px;color:var(--led);
+  .led b{font-family:Archivo,"M PLUS Rounded 1c",sans-serif;font-size:24px;color:var(--led);
     text-shadow:0 0 11px rgba(255,90,118,.8);line-height:1.15;}
   .led.gold b{color:var(--gold2);text-shadow:0 0 11px rgba(245,185,33,.8);}
   .controls{display:flex;gap:9px;margin-top:12px;align-items:stretch;position:relative;}
@@ -321,7 +324,7 @@
   .data .d{background:linear-gradient(180deg,#341c5c,#281447);border:1px solid #4a2a75;border-radius:12px;
     padding:8px 6px;text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.1);}
   .data small{display:block;font-size:11px;color:var(--sub);font-weight:700;letter-spacing:.08em;}
-  .data b{font-family:Archivo,sans-serif;font-size:21px;line-height:1.25;}
+  .data b{font-family:Archivo,"M PLUS Rounded 1c",sans-serif;font-size:21px;line-height:1.25;}
   .data b.plus{color:#3ddc84;} .data b.minus{color:#ff8fa8;}
   .graph-box{margin-top:10px;background:linear-gradient(180deg,#341c5c,#281447);border:1px solid #4a2a75;
     border-radius:12px;padding:10px 12px 6px;position:relative;}
@@ -351,7 +354,7 @@
   .role-row .ic img.tama-img{width:45px;height:45px;}
   .role-row b{font-size:14.5px;}
   .role-row span{display:block;font-size:12.5px;color:var(--sub);line-height:1.55;}
-  .role-row .pay{margin-left:auto;font-family:Archivo,sans-serif;font-weight:800;color:var(--gold2);white-space:nowrap;}
+  .role-row .pay{margin-left:auto;font-family:Archivo,"M PLUS Rounded 1c",sans-serif;font-weight:800;color:var(--gold2);white-space:nowrap;}
   .strip-table td{text-align:center;padding:3px 4px;}
   .strip-table td:first-child{text-align:right;color:var(--sub);font-size:11px;}
   .strip-table .sc{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;}
@@ -363,7 +366,7 @@
   .sim-result{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0;}
   .sim-result .d{background:#170b2c;border:1px solid #4a2a75;border-radius:12px;padding:8px 4px;text-align:center;}
   .sim-result small{display:block;font-size:11px;color:var(--sub);font-weight:700;}
-  .sim-result b{font-family:Archivo,sans-serif;font-size:19px;}
+  .sim-result b{font-family:Archivo,"M PLUS Rounded 1c",sans-serif;font-size:19px;}
   .wide-btn{width:100%;background:linear-gradient(180deg,#ff8fb8,#c81e5e);color:#fff;border:none;border-radius:13px;
     padding:14px;font-size:16px;font-weight:800;box-shadow:0 5px 0 rgba(0,0,0,.45),inset 0 2px 3px rgba(255,255,255,.4);}
   .wide-btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.45);}
@@ -388,7 +391,7 @@
   .invite-tama{margin:8px auto 0;line-height:0;}
   .invite-tama img.tama-img{width:92px;height:auto;display:block;margin:0 auto;
     filter:drop-shadow(0 4px 6px rgba(180,60,110,.35));}
-  .invite .big1202{font-family:Archivo,sans-serif;font-size:46px;font-weight:900;color:#e04a82;line-height:1.05;
+  .invite .big1202{font-family:Archivo,"M PLUS Rounded 1c",sans-serif;font-size:46px;font-weight:900;color:#e04a82;line-height:1.05;
     text-shadow:0 2px 0 #ffd3e4;}
   .suggest-card{background:linear-gradient(180deg,#3d2066,#1e0f3a);border:2px solid var(--pink);border-radius:18px;
     padding:20px 20px 18px;max-width:420px;width:100%;text-align:center;position:relative;overflow:hidden;
@@ -396,7 +399,7 @@
   .suggest-card .who{font-size:12px;letter-spacing:.3em;color:var(--pink2);font-weight:800;}
   .suggest-card h2{margin:6px 0 2px;font-size:23px;}
   .suggest-card .line{font-size:15px;line-height:1.8;color:#ffe9f3;}
-  .suggest-card .gain{font-family:Archivo,sans-serif;font-size:19px;color:var(--gold2);margin-top:8px;font-weight:800;}
+  .suggest-card .gain{font-family:Archivo,"M PLUS Rounded 1c",sans-serif;font-size:19px;color:var(--gold2);margin-top:8px;font-weight:800;}
   .suggest-card .rtgain{font-size:14px;font-weight:800;color:#ffd3e4;margin-top:4px;}
   .suggest-card button{margin-top:15px;width:100%;}
   .cake-row{display:flex;justify-content:center;gap:5px;margin:10px 0 2px;min-height:42px;align-items:center;}
@@ -925,6 +928,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="さくなパチスロ">
+
 </head>
 <body>
 <!-- shared gradients for the hand-drawn symbols -->
