@@ -28,7 +28,7 @@
 
 - ゲームを更新したら `index.html` と `sw.js` を再アップロードする（アイコンやmanifestが変わったときはそれらも）
 - パッケージ更新時は、エクスポートで data URI 化された `<link rel="preload" as="image" href="data:...">` を削除する（本文・JS定数と同一画像の二重保持で効果がないため。2026-12-22に約944KB削減済み）
-- その際 `sw.js` の `CACHE_NAME` のバージョン番号を必ず上げる（現在：`sakuna-pachislot-pwa-v9`）。上げないと古いキャッシュが表示され続けることがあります
+- その際 `sw.js` の `CACHE_NAME` のバージョン番号を必ず上げる（現在：`sakuna-pachislot-pwa-v11`）。上げないと古いキャッシュが表示され続けることがあります
 - インストール済みアプリは、次回起動時（オンライン時）に新しいバージョンへ更新されます
 - 更新が検知されると「新しいバージョンがあります」バナーが表示されます（プレイ中のゲームが終わってから再読み込みしてください）
 
@@ -36,7 +36,7 @@
 
 - `index.html` … ゲーム本体（画像等は埋め込み済みで自己完結。末尾にPWA更新バナー用の `<!-- PWA-SW:BEGIN (sakuna-pachislot-pwa) -->`〜`<!-- PWA-SW:END -->` マーク付きブロックが入ります。次回パッケージ更新時はこのブロックを保持してください）
 - `manifest.webmanifest` … PWAマニフェスト
-- `sw.js` … オフライン用Service Worker（CACHE_NAME: `sakuna-pachislot-pwa-v9`）
+- `sw.js` … オフライン用Service Worker（CACHE_NAME: `sakuna-pachislot-pwa-v11`）
 - `icon-192.png` / `icon-512.png` … アプリアイコン
 
 ## アクセス解析（GoatCounter）

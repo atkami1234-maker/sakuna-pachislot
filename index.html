@@ -367,6 +367,7 @@
   .wide-btn{width:100%;background:linear-gradient(180deg,#ff8fb8,#c81e5e);color:#fff;border:none;border-radius:13px;
     padding:14px;font-size:16px;font-weight:800;box-shadow:0 5px 0 rgba(0,0,0,.45),inset 0 2px 3px rgba(255,255,255,.4);}
   .wide-btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.45);}
+  .ghost-btn.busy{opacity:.55;}
   .ghost-btn{background:#241040;color:var(--ink);border:1.5px solid #5b348f;border-radius:11px;
     padding:10px 14px;font-weight:800;font-size:13.5px;margin:4px 4px 0 0;min-height:40px;}
   .foot{font-size:11.5px;color:#9d86c4;text-align:center;margin-top:16px;line-height:1.7;}
@@ -898,10 +899,24 @@
     .title .road{white-space:normal;line-height:1.25;}
   }
   @media (prefers-reduced-motion: reduce){
+    /* still every decorative animation: flowing comments, notes, cut-in
+       rays/sparks, yokoku trails, shakes/thuds, pulses and stage sway.
+       The reels themselves keep moving (that is the game), minus blur. */
     .lights i,.lamp.on,.lamp.rainbow,.rt-banner,.title-char,.lcd-char,.lcd.stage-rt .lcd-char,
-    .lcd.stage-live .lcd-char,.cutin .rays,.freeze-card::before,.suggest-card::before,
+    .lcd.stage-live .lcd-char,.lcd.twitch .lcd-char,.cutin .rays,.freeze-card::before,.suggest-card::before,
     .lcd.stage-aqua .lcd-bg::before,.lcd.stage-live .lcd-bg::before,
-    .lever-unit.ready .lever-led{animation:none;}
+    .lever-unit.ready .lever-led,.cabinet.thud,.lcd.flicker,.reel.shake,
+    .comments span,.notes span,.cutin.on,.cutin img,.cutin-banner,.cutin .spark,
+    .yokoku.paw .pawtrail,.yokoku.ribbon .ribbonpop,.yokoku.ear .earflash,
+    .btn-coin.pulse,.freeze-char,.suggest-char,
+    .lcd.stage-stream .lcd-bg::after{animation:none;}
+    *,*::before,*::after{transition:none!important;}
+    /* yokoku marks would sit invisible without their keyframes; show the
+       paw trail / ribbon / ear statically for the same beat instead */
+    .yokoku.paw .pawtrail{opacity:1;left:38%;}
+    .yokoku.ribbon .ribbonpop{opacity:1;transform:translate(-50%,-50%);}
+    .yokoku.ear .earflash{opacity:1;}
+    .comments,.notes{display:none;}
     .reel.spinning{filter:none;}
   }
 </style>
@@ -1072,13 +1087,13 @@
     </div>
   </div>
 
-  <div class="tabs" role="tablist">
-    <button class="tab on" data-tab="analysis">解析</button>
-    <button class="tab" data-tab="sim">シミュレーター</button>
-    <button class="tab" data-tab="howto">遊び方</button>
+  <div class="tabs" role="tablist" aria-label="情報パネル">
+    <button class="tab on" data-tab="analysis" role="tab" id="tab-analysis" aria-selected="true" aria-controls="panel-analysis">解析</button>
+    <button class="tab" data-tab="sim" role="tab" id="tab-sim" aria-selected="false" aria-controls="panel-sim" tabindex="-1">シミュレーター</button>
+    <button class="tab" data-tab="howto" role="tab" id="tab-howto" aria-selected="false" aria-controls="panel-howto" tabindex="-1">遊び方</button>
   </div>
 
-  <section class="panel on" id="panel-analysis">
+  <section class="panel on" id="panel-analysis" role="tabpanel" aria-labelledby="tab-analysis" tabindex="0">
     <h2>確率解析（全公開）</h2>
     <p>内部抽選はレバーONの瞬間に決定。有効ラインは3枚掛けで上段・中段・下段・斜め2本の5ライン。リールは21コマ、停止ボタンから最大4コマ滑らせて当選図柄をいずれかのラインに引き込む。目押しがずれれば小役を取りこぼす（ボーナスのフラグは揃うまで持ち越し）。機械割は目押し完璧想定（カニ取得約2/3、REGビタ押し上乗せ除く）で各設定600万ゲームを回したシミュレーション実測値。</p>
     <div id="analysisTable"></div>
@@ -1092,7 +1107,7 @@
     <button class="ghost-btn" id="btnReset">データをリセット</button>
   </section>
 
-  <section class="panel" id="panel-sim">
+  <section class="panel" id="panel-sim" role="tabpanel" aria-labelledby="tab-sim" tabindex="0">
     <h2>高速シミュレーター</h2>
     <p>8000ゲーム（ボーナス中・RT中を含む総ゲーム数）を一気に回す。目押しは完璧想定（ケーキ・むーちゃん・オムライス・ティーカップは全て取得、カニは約2/3取得、ボーナスは小役を消化してから揃える。REG中のビタ押し上乗せは含まない）。シミュレーションの設定は実行ごとに日替わり配分（設定1〜6＝15／20／25／20／12／8%）から独立に抽選され、当日の設定とは無関係。</p>
     <button class="wide-btn" id="btnSim">8000ゲーム回す</button>
@@ -1108,7 +1123,7 @@
     <p id="simNote"></p>
   </section>
 
-  <section class="panel" id="panel-howto">
+  <section class="panel" id="panel-howto" role="tabpanel" aria-labelledby="tab-howto" tabindex="0">
     <h2>遊び方と図柄</h2>
     <p><b>レバー操作：</b>球ノブを下にドラッグして倒すと、一定の角度で「カチッ」と内部抽選が確定する。離すとバネで戻る。途中で離すと抽選されずに戻るだけ。タップ、スペースキー、オートでも同じように倒れて戻る。</p>
     <p><b>キーボード：</b>スペース＝レバー、Z／X／C＝左・中・右リール停止、A＝オート切替、F＝高速切替。</p>
@@ -1310,6 +1325,26 @@ function drawInternal(settingIdx, inBonus, bonusType, flagHeld, inRT){
    No official music, no voice samples: every sound is WebAudio synthesis. */
 var AC=null, master=null, seBus=null, bgmBus=null, ambBus=null, verbIn=null, muted=false;
 var noiseBuf=null, ambBed=null, ambMode="", ambSilencedUntil=0, freezeSilence=false;
+/* resume only while visible: a timer firing in a hidden tab must never
+   restart the ambience bed, and iOS "interrupted" (call / Siri) needs the
+   same resume as "suspended" or the machine stays silent afterwards */
+function resumeAudio(){
+  if(!AC||document.hidden)return;
+  if(AC.state==="suspended"||AC.state==="interrupted"){
+    try{ var pr=AC.resume(); if(pr&&pr.catch)pr.catch(function(){}); }catch(e){}
+  }
+}
+function suspendAudio(){
+  if(!AC||AC.state==="suspended"||AC.state==="closed")return;
+  try{ var pr=AC.suspend(); if(pr&&pr.catch)pr.catch(function(){}); }catch(e){}
+}
+/* silence everything in a hidden tab, including the continuous ambience
+   bed; registered here with the audio helpers so it is in place before
+   any later init runs, and resume only once the tab is visible again */
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden)suspendAudio();
+  else resumeAudio();
+});
 var reelLoop=null;
 function volumeGain(v){ return Math.pow(Math.max(0,Math.min(100,v))/100,1.7)*0.95; }
 function applyVolume(){
@@ -1344,8 +1379,13 @@ function audio(){
     startAmbienceBed();
     startBGMScheduler();
     startAmbienceEvents();
+    AC.onstatechange=function(){
+      if(document.hidden)suspendAudio();       /* never sound while hidden */
+      else resumeAudio();                       /* interrupted -> back */
+    };
   }
-  if(AC.state==="suspended") AC.resume();
+  if(document.hidden)suspendAudio(); /* created / touched while hidden: stay silent */
+  else resumeAudio();
   return AC;
 }
 function busNode(bus){ return bus==="bgm"?bgmBus:(bus==="amb"?ambBus:seBus); }
@@ -1370,6 +1410,7 @@ function duckBGM(level,hold){
   bgmBus.gain.setTargetAtTime(1,t+(hold||0.5),0.28);
 }
 function tone(freq,dur,type,vol,slideTo,delay,pan,send,bus){
+  if(document.hidden)return;
   if(!audio())return;
   var t=AC.currentTime+(delay||0), o=AC.createOscillator(), g=AC.createGain();
   o.type=type||"sine"; o.frequency.setValueAtTime(freq,t);
@@ -1389,6 +1430,7 @@ function getNoiseBuffer(){
   return noiseBuf;
 }
 function noiseBurst(dur,vol,freq,delay,type,pan,sweepTo,bus){
+  if(document.hidden)return;
   if(!audio())return;
   var t=AC.currentTime+(delay||0);
   var src=AC.createBufferSource(); src.buffer=getNoiseBuffer(); src.loop=true;
@@ -1429,7 +1471,7 @@ function padMidi(notes,dur,vol,delay,bus){
 
 /* ---------- reel spin loop (whir that thins out as reels stop) ---------- */
 function startReelLoop(){
-  if(!audio()||reelLoop)return;
+  if(document.hidden||!audio()||reelLoop)return;
   var src=AC.createBufferSource(); src.buffer=getNoiseBuffer(); src.loop=true;
   var f=AC.createBiquadFilter(); f.type="bandpass"; f.frequency.value=850; f.Q.value=0.7;
   var g=AC.createGain(); g.gain.value=0.0001;
@@ -1494,7 +1536,7 @@ function silenceAmbience(ms){
   ambSilencedUntil=AC.currentTime+ms/1000;
   ambMode="__silence";
   if(ambBed)ambBed.gain.gain.setTargetAtTime(0.0001,AC.currentTime,0.04);
-  setTimeout(function(){ ambMode=""; updateAmbience(); },ms+30);
+  setTimeout(function(){ ambMode=""; if(!document.hidden)updateAmbience(); },ms+30);
 }
 var ambEventTimer=null;
 function startAmbienceEvents(){
@@ -1864,12 +1906,21 @@ function wrap21(x){ x%=21; return x<0?x+21:x; }
 function renderReels(){
   reels.forEach(function(reel){
     var el=$("reel"+reel.idx), cellH=el.clientHeight/3;
+    var heightChanged=reel._cellH!==cellH;
+    reel._cellH=cellH;
     reel.cells.forEach(function(cell,i){
       var rel=i-reel.pos;
       rel=((rel+10.5)%21+21)%21-10.5;
-      cell.style.height=cellH+"px";
-      cell.style.transform="translateY("+((rel+1)*cellH)+"px)";
-      cell.style.visibility=(rel>-2.2&&rel<2.2)?"visible":"hidden";
+      var visible=rel>-2.2&&rel<2.2;
+      /* hidden cells need no style writes at all until they re-enter the
+         window; height only changes on resize/layout shifts */
+      if(!visible&&cell._shown===false&&!heightChanged)return;
+      if(heightChanged)cell.style.height=cellH+"px";
+      if(visible)cell.style.transform="translateY("+((rel+1)*cellH)+"px)";
+      if(cell._shown!==visible){
+        cell._shown=visible;
+        cell.style.visibility=visible?"visible":"hidden";
+      }
     });
   });
 }
@@ -1931,6 +1982,14 @@ function updateButtons(){
     var b=$("stop"+i);
     b.disabled=!(spinning&&reel.spinning&&!reel.stopping);
     b.classList.toggle("ready",spinning&&reel.spinning&&!reel.stopping);
+  });
+  /* demo / reset stay clickable so they can explain themselves, but
+     look unavailable (and say so) while a game is running */
+  var busy=S.phase!=="idle"||leverUI.dragging||leverUI.mode==="pull";
+  ["btnFreezeDemo","btnReset"].forEach(function(id){
+    var gb=$(id);
+    gb.classList.toggle("busy",busy);
+    gb.setAttribute("aria-disabled",busy?"true":"false");
   });
 }
 /* character expressions: base / smile (BIG, freeze) / wink (REG) /
@@ -2089,6 +2148,7 @@ function stopReel(i){
   reel.finalPos=reel.pos-dist;
   reel.stopStart=performance.now();
   reel.stopDur=S.fast?120:180;
+  ensureLoop();
   SFX.stop(i); buzz(12);
   var remaining=reels.filter(function(r){return r.spinning;}).length;
   if(remaining>0){ updateReelLoop(remaining); checkTenpaiSound(); }
@@ -2155,11 +2215,15 @@ function showYokoku(){
     $("lcd").classList.remove("twitch");
   },1250);
 }
+function prefersReducedMotion(){
+  return !!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
 var COMMENTS=["むーちゃんかわいい！","お給仕きたー","連チャン頼む！","ケーキうまそう","にゃーん",
   "リボン揃えー","肉球ランプ光れ","ティーカップ頼む","ふぁみりあ最高","角カニこい",
   "オムライス食べたい","1202…？","ちくわの磯辺揚げ食べたい","たまおね見たい","一流の猫メイド！"];
 var COMMENTS_HOT=["きたきたきた！","これは熱い","ランプ光る予感","連チャン確定か！？","祭りだー！"];
 function spawnComment(){
+  if(prefersReducedMotion())return; /* flowing comments are pure decoration */
   var box=$("comments");
   if(box.childNodes.length>9)return;
   var hot=S.flag||S.internal&&S.internal.establish;
@@ -2181,6 +2245,7 @@ setInterval(function(){
   }
 },620);
 function spawnNote(){
+  if(prefersReducedMotion())return;
   var box=$("notes");
   if(box.childNodes.length>10)return;
   var s=document.createElement("span");
@@ -2205,7 +2270,7 @@ function showCutin(type,text){
   Array.prototype.slice.call(c.querySelectorAll(".spark")).forEach(function(el){
     el.parentNode.removeChild(el);
   });
-  for(var i=0;i<12;i++){
+  for(var i=0;i<(prefersReducedMotion()?0:12);i++){
     var sp=document.createElement("span");
     sp.className="spark";
     sp.textContent=Math.random()<0.5?"✦":"✧";
@@ -2291,6 +2356,7 @@ function commitLever(){
 }
 function startReels(fromFreeze){
   S.phase="spinning";
+  ensureLoop();
   reels.forEach(function(r){
     r.spinning=true;r.stopping=false;r.autoArmed=false;r.autoPress=null;
     $("reel"+r.idx).classList.add("spinning");
@@ -2528,17 +2594,26 @@ function settle(){
   rollStage();
   if(inBonus&&S.bonus.left>0&&!sub)
     sub="残り"+S.bonus.left+"ゲーム ／ 獲得 "+S.bonus.gained+"枚";
+  /* RT just ended: drop the RT stage before painting, or the LCD keeps
+     the stream-room background / bounce / comments after the last game.
+     While RT continues rtLeft>0 keeps stageName()/applyStage() in RT. */
+  if(S.inRT&&S.rtLeft<=0)$("comments").innerHTML="";
+  S.inRT=false;
   lcd(stageName(),msgs.join("　"),sub);
   updateHUD(role==="replay"&&payout===3&&!inBonus?"REPLAY":payout);
-  S.internal=null; S.inRT=false;
+  S.internal=null;
   if(inBonus&&S.bonus.left<=0){
     var finished=S.bonus; S.bonus=null; stopBGM();
+    /* pin the setting this bonus ran under: a midnight rollover landing
+       in the gap before the end screen shows must not re-roll the
+       suggestion under the new day's setting */
+    finished.setting=S.setting;
     setTimeout(function(){showSuggestion(finished);},S.fast?350:800);
     S.phase="overlay"; updateButtons();
     return;
   }
   S.phase="idle"; updateButtons();
-  if(S.auto)setTimeout(function(){if(S.auto&&S.phase==="idle")requestLeverPull();},S.fast?180:520);
+  if(S.auto)scheduleAutoResume(S.fast?180:520);
 }
 /* overlay focus management: move focus into the dialog, keep Tab inside
    it, and restore focus to whatever had it before on close */
@@ -2593,8 +2668,18 @@ function runFreeze(done){
    and P(0) falls 34% to 0.1%, so a big count is a strong hint but one
    screen never pins the setting band down. The rare badges
    (clione / 1202 / chikuwa) keep their one-sided asymmetry. */
+var suggestAutoCloseTimer=null;
+function scheduleSuggestAutoClose(){
+  if(suggestAutoCloseTimer)clearTimeout(suggestAutoCloseTimer);
+  suggestAutoCloseTimer=setTimeout(function(){
+    suggestAutoCloseTimer=null;
+    /* re-check auto at fire time: turning auto OFF on the end screen
+       (A key) must keep the screen open */
+    if(S.auto&&$("suggestOverlay").classList.contains("on"))$("btnSuggestClose").click();
+  },S.fast?1400:2600);
+}
 function showSuggestion(finished){
-  var s=S.setting;
+  var s=(finished&&typeof finished.setting==="number")?finished.setting:S.setting;
   var cakeNoise=(Math.random()+Math.random()+Math.random()-1.5)*2.3;
   var cakes=Math.max(0,Math.min(5,Math.round(1.0+s*0.5+cakeNoise)));
   var clione=Math.random()<(0.015+s*0.028);
@@ -2630,11 +2715,7 @@ function showSuggestion(finished){
   $("suggestOverlay").classList.add("on");
   openOverlayFocus("suggestOverlay","btnSuggestClose");
   setLcdFace("shy");
-  if(S.auto)setTimeout(function(){
-    /* re-check auto at fire time: turning auto OFF on the end screen
-       (A key) must keep the screen open */
-    if(S.auto&&$("suggestOverlay").classList.contains("on"))$("btnSuggestClose").click();
-  },S.fast?1400:2600);
+  if(S.auto)scheduleSuggestAutoClose();
   SFX.endJingle((is1202||mountain)?3:(clione||cakes>=4)?2:(oneChikuwa||cakes>=2)?1:0);
   lcd("ふぁみりあタイム",finished.type+"ボーナス終了",
       "獲得 "+fmt(finished.gained)+"枚。ふぁみりあタイム"+S.rtLeft+"Gへ。");
@@ -2665,14 +2746,29 @@ function tripLever(){
   audio(); SFX.leverClick(); buzz(18);
   leverUI.gameStarted=commitLever();
 }
+var autoResumeTimer=null;
+function scheduleAutoResume(delay){
+  /* one shared reservation that retries while the lever is still being
+     dragged / returning: a single fixed timeout fired during a long
+     drag used to miss and auto play stalled with the ON lamp lit */
+  if(autoResumeTimer)clearTimeout(autoResumeTimer);
+  var tries=0;
+  function attempt(){
+    autoResumeTimer=null;
+    if(!S.auto||S.phase!=="idle")return;
+    if(leverUI.dragging||leverUI.mode!=="idle"){
+      if(++tries<=150)autoResumeTimer=setTimeout(attempt,200);
+      return;
+    }
+    requestLeverPull();
+  }
+  autoResumeTimer=setTimeout(attempt,delay||0);
+}
 function maybeAutoResumeLever(){
   /* auto play continues after a held lever is finally released, but never
      retries a pull that failed for lack of coins */
-  if(S.auto&&S.phase==="idle"&&!(leverUI.tripped&&!leverUI.gameStarted)){
-    setTimeout(function(){
-      if(S.auto&&S.phase==="idle"&&leverUI.mode==="idle"&&!leverUI.dragging)requestLeverPull();
-    },140);
-  }
+  if(S.auto&&S.phase==="idle"&&!(leverUI.tripped&&!leverUI.gameStarted))
+    scheduleAutoResume(140);
 }
 function springLeverReturn(strength){
   cancelLeverAnim();
@@ -2788,8 +2884,14 @@ function resetLever(){
 })();
 $("btnCoin").onclick=function(){
   audio(); S.credit+=1000; SFX.coin(6); buzz(10);
-  lcd(null,"コイン1000枚補充","無料コイン。現金・景品との交換はありません。");
+  /* only narrate on the LCD while truly idle: mid-spin / in a bonus /
+     on the end screen the refill must not erase the yokoku or guidance */
+  if(S.phase==="idle"&&!S.bonus&&!S.bonusPending)
+    lcd(null,"コイン1000枚補充","無料コイン。現金・景品との交換はありません。");
   updateHUD();
+  /* auto play that stalled on empty credit resumes once refilled,
+     even if the refill lands mid-drag / mid lever-return */
+  if(S.auto&&S.phase==="idle")scheduleAutoResume(300);
 };
 [0,1,2].forEach(function(i){ $("stop"+i).onclick=function(){stopReel(i);}; });
 document.addEventListener("keydown",function(e){
@@ -2825,14 +2927,23 @@ function resetData(){
   resetLever();
   S=freshState(setting); S.auto=auto; S.fast=fast;
   reels.forEach(function(r){r.spinning=false;r.stopping=false;r.window=null;
-    $("reel"+r.idx).classList.remove("spinning");
+    r.autoArmed=false;r.autoPress=null;
+    $("reel"+r.idx).classList.remove("spinning","shake");
     r.cells.forEach(function(c){c.classList.remove("win","dim");});});
+  /* no presentation from the previous game survives a reset: payline
+     glow, cut-in, lamp (incl. freeze rainbow), LCD flicker, comments */
+  document.querySelectorAll(".paylines line.win-line").forEach(function(el){el.classList.remove("win-line");});
+  if(cutinTimer){clearTimeout(cutinTimer);cutinTimer=null;}
+  $("cutin").className="cutin";
+  $("lamp").className="lamp";
+  $("lcd").classList.remove("flicker");
+  $("comments").innerHTML=""; $("notes").innerHTML="";
   clearYokoku();
   setLcdFace("base");
   lcd("メイド喫茶","データをリセットした","MAX BET → レバーでお給仕開始");
   updateHUD(0);
   /* auto stays ON across a reset, so actually resume it */
-  if(S.auto)setTimeout(function(){if(S.auto&&S.phase==="idle")requestLeverPull();},300);
+  if(S.auto)scheduleAutoResume(300);
 }
 function toggleAuto(){
   var b=$("btnAuto");
@@ -2840,7 +2951,11 @@ function toggleAuto(){
   b.textContent="オート "+(S.auto?"ON":"OFF")+" ・ Aキー";
   b.className="chip"+(S.auto?" on":"");
   b.setAttribute("aria-pressed",S.auto);
-  if(S.auto&&S.phase==="idle")requestLeverPull();
+  if(!S.auto&&suggestAutoCloseTimer){
+    clearTimeout(suggestAutoCloseTimer); suggestAutoCloseTimer=null;
+  }
+  if(S.auto&&$("suggestOverlay").classList.contains("on"))scheduleSuggestAutoClose();
+  else if(S.auto&&S.phase==="idle")scheduleAutoResume(60);
   else if(S.auto&&S.phase==="spinning")armAutoNext();
 }
 function toggleSpeed(){
@@ -2867,22 +2982,42 @@ $("btnSuggestClose").onclick=function(){
   $("suggestOverlay").classList.remove("on");
   closeOverlayFocus();
   S.phase="idle"; updateButtons(); updateHUD();
-  if(S.auto)setTimeout(function(){if(S.auto&&S.phase==="idle")requestLeverPull();},300);
+  if(S.auto)scheduleAutoResume(300);
 };
+var busyNoteTimers={};
+function flashBusyNote(btn,msg,restoreText){
+  if(busyNoteTimers[btn.id])clearTimeout(busyNoteTimers[btn.id]);
+  btn.textContent=msg;
+  busyNoteTimers[btn.id]=setTimeout(function(){
+    busyNoteTimers[btn.id]=null;
+    btn.textContent=typeof restoreText==="function"?restoreText():restoreText;
+  },1700);
+}
+function machineBusy(){ return S.phase!=="idle"||leverUI.dragging||leverUI.mode==="pull"; }
 $("btnFreezeDemo").onclick=function(){
   audio();
-  if(S.phase!=="idle"||leverUI.dragging||leverUI.mode==="pull")return;
+  if(machineBusy()){
+    flashBusyNote(this,"ゲーム中はデモを開けません","フリーズ演出デモを見る");
+    return;
+  }
   var prevPhase=S.phase;
   runFreeze(function(){
     S.phase=prevPhase; setLcdFace("base"); updateHUD();
     lcd(null,"フリーズ演出デモ終了","実戦では約1/8192で発生し、BIG＋ふぁみりあタイム100Gが確定する。");
     /* auto switched ON during the demo resumes once it ends */
-    if(S.auto&&S.phase==="idle")
-      setTimeout(function(){if(S.auto&&S.phase==="idle")requestLeverPull();},300);
+    if(S.auto&&S.phase==="idle")scheduleAutoResume(300);
   });
 };
 var resetArmedAt=0, resetArmTimer=null;
 $("btnReset").onclick=function(){
+  if(machineBusy()){
+    /* say why, and do not consume the armed confirmation */
+    flashBusyNote(this,"ゲーム中はリセットできません",function(){
+      return (resetArmedAt&&Date.now()-resetArmedAt<=5000)
+        ?"もう一度押すとリセット（5秒以内）":"データをリセット";
+    });
+    return;
+  }
   var now=Date.now();
   if(resetArmedAt&&now-resetArmedAt<=5000){
     resetArmedAt=0;
@@ -2903,14 +3038,31 @@ $("btnReset").onclick=function(){
   },5000);
 };
 /* tabs */
-document.querySelectorAll(".tab").forEach(function(tab){
-  tab.onclick=function(){
-    document.querySelectorAll(".tab").forEach(function(t){t.classList.remove("on");});
-    document.querySelectorAll(".panel").forEach(function(p){p.classList.remove("on");});
-    tab.classList.add("on");
-    $("panel-"+tab.getAttribute("data-tab")).classList.add("on");
-    updateHUD();
-  };
+var tabEls=Array.prototype.slice.call(document.querySelectorAll(".tab"));
+function selectTab(tab,focusIt){
+  tabEls.forEach(function(t){
+    var on=t===tab;
+    t.classList.toggle("on",on);
+    t.setAttribute("aria-selected",on?"true":"false");
+    t.tabIndex=on?0:-1;
+  });
+  document.querySelectorAll(".panel").forEach(function(p){p.classList.remove("on");});
+  $("panel-"+tab.getAttribute("data-tab")).classList.add("on");
+  if(focusIt)tab.focus();
+  updateHUD();
+}
+tabEls.forEach(function(tab,i){
+  tab.onclick=function(){ selectTab(tab,false); };
+  tab.addEventListener("keydown",function(e){
+    var j=null;
+    if(e.key==="ArrowRight")j=(i+1)%tabEls.length;
+    else if(e.key==="ArrowLeft")j=(i+tabEls.length-1)%tabEls.length;
+    else if(e.key==="Home")j=0;
+    else if(e.key==="End")j=tabEls.length-1;
+    if(j===null)return;
+    e.preventDefault();
+    selectTab(tabEls[j],true);
+  });
 });
 /* simulator: mirrors the real lottery incl. RT and tea extension.
    Its setting is drawn independently from the daily distribution on every
@@ -2954,6 +3106,9 @@ $("btnSim").onclick=function(){
     if(g%25===0)hist.push(diff);
   }
   hist.push(diff);
+  /* the trailing drought counts too: last bonus to the end of the run
+     (or the whole run when no bonus aligned at all) */
+  if(since>maxHamari)maxHamari=since;
   $("simResult").style.display="grid";
   $("simGraph").style.display="block";
   $("sDiff").textContent=fmt(diff);
@@ -2967,11 +3122,19 @@ $("btnSim").onclick=function(){
   drawGraph($("simGraph"),hist);
 };
 
-/* ================= main loop ================= */
-var lastT=performance.now();
+/* ================= main loop =================
+   Runs only while a reel is spinning/stopping; idle frames do no work
+   and schedule nothing. startReels() wakes it via ensureLoop(). */
+var lastT=performance.now(), loopRunning=true; /* initial rAF below */
+function ensureLoop(){
+  if(loopRunning)return;
+  loopRunning=true; lastT=performance.now();
+  requestAnimationFrame(loop);
+}
 function loop(now){
   var dt=Math.min(0.05,(now-lastT)/1000); lastT=now;
   var speed=S.fast?27:17.5; /* frames per second */
+  var active=reels.some(function(r){return r.spinning||r.stopping;});
   reels.forEach(function(reel){
     if(reel.spinning){
       var prev=reel.pos;
@@ -2989,20 +3152,26 @@ function loop(now){
       if(t>=1){reel.stopping=false;reel.pos=wrap21(reel.finalCenter);}
     }
   });
-  renderReels();
-  requestAnimationFrame(loop);
+  if(active){
+    renderReels();
+    requestAnimationFrame(loop);
+  }else loopRunning=false;
 }
 window.addEventListener("resize",function(){renderReels();updateHUD();});
 document.addEventListener("visibilitychange",function(){
   if(document.hidden){
     /* silence everything while hidden, including the continuous
        ambience bed and reel loop (BGM/SE scheduling already pauses) */
-    if(AC&&AC.state==="running")AC.suspend();
+    suspendAudio();
   }else{
     refreshDailySetting();
-    if(AC&&AC.state==="suspended")AC.resume();
+    ambMode=""; updateAmbience(); /* bed follows the current stage again */
+    resumeAudio();
   }
 });
+/* an interrupted context sometimes only revives on a real gesture */
+document.addEventListener("pointerdown",function(){ resumeAudio(); },true);
+document.addEventListener("keydown",function(){ resumeAudio(); },true);
 scheduleDailySettingCheck();
 renderReels();
 updateHUD(0);
@@ -3055,7 +3224,7 @@ requestAnimationFrame(loop);
           var now = Date.now();
           if (now - lastCheck < 60000) return;
           lastCheck = now;
-          try { reg.update(); } catch (e) {}
+          try { var up = reg.update(); if (up && up.catch) up.catch(function () {}); } catch (e) {}
         }
         checkUpdate();
         document.addEventListener("visibilitychange", function () { if (!document.hidden) checkUpdate(); });
