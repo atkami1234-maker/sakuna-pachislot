@@ -899,18 +899,16 @@
     .title .road{white-space:normal;line-height:1.25;}
   }
   @media (prefers-reduced-motion: reduce){
-    /* still every decorative animation: flowing comments, notes, cut-in
+    /* Still EVERY decorative CSS animation/transition, not an enumerated
+       list (a list is how the RT/aqua stage background — bubbleRise on
+       .lcd.stage-aqua .lcd-bg::before, rtFlow on the RT stream bar,
+       charBounce on .lcd.stage-rt .lcd-char — can slip through when a new
+       stage effect is added). Covers flowing comments, notes, cut-in
        rays/sparks, yokoku trails, shakes/thuds, pulses and stage sway.
-       The reels themselves keep moving (that is the game), minus blur. */
-    .lights i,.lamp.on,.lamp.rainbow,.rt-banner,.title-char,.lcd-char,.lcd.stage-rt .lcd-char,
-    .lcd.stage-live .lcd-char,.lcd.twitch .lcd-char,.cutin .rays,.freeze-card::before,.suggest-card::before,
-    .lcd.stage-aqua .lcd-bg::before,.lcd.stage-live .lcd-bg::before,
-    .lever-unit.ready .lever-led,.cabinet.thud,.lcd.flicker,.reel.shake,
-    .comments span,.notes span,.cutin.on,.cutin img,.cutin-banner,.cutin .spark,
-    .yokoku.paw .pawtrail,.yokoku.ribbon .ribbonpop,.yokoku.ear .earflash,
-    .btn-coin.pulse,.freeze-char,.suggest-char,
-    .lcd.stage-stream .lcd-bg::after{animation:none;}
-    *,*::before,*::after{transition:none!important;}
+       The reels themselves keep moving (that is the game, driven from JS),
+       minus blur. JS-spawned comments/notes/sparks are also gated on
+       prefersReducedMotion(). */
+    *,*::before,*::after{animation:none!important;transition:none!important;}
     /* yokoku marks would sit invisible without their keyframes; show the
        paw trail / ribbon / ear statically for the same beat instead */
     .yokoku.paw .pawtrail{opacity:1;left:38%;}
@@ -2778,7 +2776,9 @@ function springLeverReturn(strength){
   leverUI.mode="return";
   var p=leverUI.p, vel=0, last=performance.now(), impacted=false;
   var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var k=reduced?460:420, c=reduced?40:24; /* under-damped: small overshoot, quick settle */
+  var k=reduced?460:420, c=reduced?44:24; /* normal: under-damped, small overshoot.
+     reduced-motion: c>=2*sqrt(k) (critically damped) so the lever settles
+     without bouncing past rest — no decorative shake. */
   function frame(now){
     if(leverUI.mode!=="return")return;
     var dt=Math.min(0.032,(now-last)/1000); last=now;
