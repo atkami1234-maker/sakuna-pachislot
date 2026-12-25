@@ -1134,8 +1134,8 @@
     <p><b>肉球ランプ：</b>ボーナス成立の告知。レバーONで光る先告知と、3リール停止後に光る後告知がある。光っている間はフラグ持ち越し中なので、リボン（BIG）か足跡（REG）を狙って揃えよう。小役が成立したゲームは小役が優先され、ボーナスは次のゲーム以降に持ち越される。</p>
     <p><b>ふぁみりあタイム：</b>ボーナス後のRTゾーン（BIG後32G／REG後16G）。配信部屋でコメントが流れ、むーちゃん（リプレイ）とティーカップの出現率が上がってコインが減りにくい。その間にボーナスを引けば連チャン。ティーカップが揃うとRTゲーム数の上乗せ抽選がある。</p>
     <p><b>ステージと予告：</b>通常時はメイド喫茶／配信部屋（高確示唆）／水族館（前兆）／和室の4ステージ。足跡が画面を横切る（弱）、リボンが結ばれる（中）、猫耳がピクッと動く（強）の予告や、レバーONの遅れ・無音スタートは期待度アップのサイン。</p>
-    <p><b>BIG／REG中：</b>BIG中は歌枠ライブ風の演出。REG中はお給仕演出に加え、左リールのティーカップを中段ラインにビタ押し（滑りなしでピタリ）できると、ふぁみりあタイム上乗せ抽選に挑戦できる。</p>
-    <p><b>設定：</b>設定は日替わりで、その日の設定は表示されない。リロードやデータリセットでもその日は変わらず、日付が変わると抽選し直される。配分は設定1〜6＝15／20／25／20／12／8%で、期待機械割は約99.9%。ケーキ確率やボーナス合算、終了画面の示唆から「今日の台」を推測して遊ぼう。</p>
+    <p><b>BIG／REG中：</b>BIG中は歌枠ライブ風の演出。REG中はお給仕演出に加え、左リールのティーカップを中段ラインにビタ押し（滑りなしでピタリ）できると、ふぁみりあタイム上乗せ抽選に挑戦できる。ビタ押しはケーキが成立したゲームでも有効で、ハズレ限定ではない。</p>
+    <p><b>設定：</b>設定は日替わりで、その日の設定は表示されない。リロードやデータリセットでもその日は変わらず、日付が変わると抽選し直される。配分は設定1〜6＝15／20／25／20／12／8%で、期待機械割は約99.9%。ケーキ確率（取りこぼしも含めた成立回数で計算）やボーナス合算、終了画面の示唆から「今日の台」を推測して遊ぼう。</p>
     <p><b>ボーナス終了画面：</b>ケーキの数が多いほど高設定期待度アップ。ただしブレが大きいので、1回で決めつけず複数回の傾向で見るのがおすすめ。たまおねの出現、誕生日12月2日にちなんだ「1202」表示は最高クラスの示唆。隅のちくわの磯辺揚げは、1本で高設定示唆（弱）、山盛りなら設定6濃厚。</p>
     <p>コインは無料で補充でき、現金や景品との交換はありません。天井はありません。クレジット・差枚などのプレイ状態は保存されないので、ページを再読込すると初期状態に戻ります（その日の設定は日付から決まるため、再読込しても変わりません）。</p>
   </section>
@@ -1937,7 +1937,10 @@ function stageName(){
 }
 function applyStage(){
   var lcdEl=$("lcd"), cls="lcd";
-  if(S.bonus&&S.bonus.type==="BIG")cls+=" stage-live";
+  /* bonus presentation wins over a carried-over RT: BIG is the live
+     stage, REG is the cafe (default) stage, matching stageName(),
+     ambience and BGM; the RT stream shows only with no bonus running */
+  if(S.bonus){ if(S.bonus.type==="BIG")cls+=" stage-live"; }
   else if(S.rtLeft>0||S.inRT)cls+=" stage-stream stage-rt";
   else if(S.stage==="stream")cls+=" stage-stream";
   else if(S.stage==="aqua")cls+=" stage-aqua";
@@ -2101,7 +2104,9 @@ function chooseStop(reel,pressed){
     if(!flagSym)["R","P","L"].forEach(function(sym){
       if(win.indexOf(sym)>=0&&sym!==target)score-=4;
     });
-    /* REG vita-push: teacup dead-centre on the left reel (blank games) */
+    /* REG vita-push assist: teacup dead-centre on the left reel. The
+       assist is blank-only (cake pull-in keeps priority on cake games),
+       but the vita judgement counts on every REG game, cake included */
     if(inBonusREG&&!target&&reel.idx===0&&slip===0&&win[1]==="T")score+=40;
     for(var li=0;li<5;li++){
       var line=LINES[li], mine=win[line[reel.idx]], stopped=[];
@@ -2139,7 +2144,8 @@ function stopReel(i){
   if(S.phase!=="spinning"||!reel.spinning||reel.stopping)return;
   var pressed=Math.round(reel.pos)%21;
   var choice=chooseStop(reel,pressed);
-  /* REG vita-push challenge: teacup stopped dead-centre on the left reel */
+  /* REG vita-push challenge: teacup stopped dead-centre on the left
+     reel; counts on cake games too, not only blanks (see howto) */
   if(S.bonus&&S.bonus.type==="REG"&&i===0&&
      STRIPS[0][pressed]==="T"&&choice.finalCenter===pressed){
     S.vitaHit=true;
@@ -2392,6 +2398,7 @@ function startReels(fromFreeze){
         fromFreeze?"たまおねをラインに揃えよう。"
                   :(S.flag==="BIG"?"リボン":"足跡")+"をラインに揃えよう。");
   }else if(S.bonus){
+    setLcdFace(defaultFaceName());
     lcd(stageName(),"残り"+S.bonus.left+"ゲーム",
         "ケーキ揃いで15枚。獲得 "+S.bonus.gained+"枚"+
         (S.bonus.type==="REG"?"。左ティーカップのビタ押しを狙え。":""));
@@ -2523,9 +2530,13 @@ function settle(){
         }else sub="お給仕役成立（"+lineNote(teaLines)+"）。";
       }else{msgs.push("ティーカップ取りこぼし");SFX.miss();}
     }else if(role==="cake"){
+      /* count establishment, not only aligned cakes: the displayed
+         cake rate is the setting-inference axis and must match the
+         simulator / analysis-table definition even on a miss */
+      S.cakeCount++;
       var cakeLines2=linesOf("K");
       if(cakeLines2){
-        payout+=8;S.cakeCount++;highlightLines(cakeLines2);
+        payout+=8;highlightLines(cakeLines2);
         msgs.push("ケーキ揃い 8枚");
         sub=lineNote(cakeLines2)+"で成立。";
       }else{msgs.push("ケーキ取りこぼし");SFX.miss();}
@@ -2864,7 +2875,12 @@ function resetLever(){
     leverUI.startY=e.clientY; leverUI.startP=leverUI.p;
     leverUI.startTime=performance.now(); leverUI.maxDy=0;
     leverUI.lastTick=Math.floor(Math.max(0,leverUI.p)/0.2);
-    if(leverUI.p<LEVER_THRESHOLD){ leverUI.tripped=false; leverUI.gameStarted=false; }
+    /* a fresh grab after a trip that started no game (e.g. not enough
+       coins) may trip again in this same drag, even when the lever is
+       caught mid-return still past the threshold */
+    if(leverUI.p<LEVER_THRESHOLD||(leverUI.tripped&&!leverUI.gameStarted)){
+      leverUI.tripped=false; leverUI.gameStarted=false;
+    }
     el.classList.add("grabbing");
     try{ el.setPointerCapture(e.pointerId); }catch(err){}
     SFX.leverGrab();
@@ -3019,8 +3035,28 @@ $("btnFreezeDemo").onclick=function(){
   }
   var prevPhase=S.phase;
   runFreeze(function(){
-    S.phase=prevPhase; setLcdFace("base"); updateHUD();
-    lcd(null,"フリーズ演出デモ終了","実戦では約1/8192で発生し、BIG＋ふぁみりあタイム100Gが確定する。");
+    S.phase=prevPhase;
+    /* the demo is presentation only: restore the face / lamp / LCD
+       guidance of the state it interrupted (between bonus games, a
+       held flag, RT) instead of dropping to the base face and the
+       demo-end note; the plain demo-end note is for plain idle only */
+    setLcdFace(defaultFaceName());
+    $("lamp").className="lamp"+(S.flag&&S.flagAnnounced?" on":"");
+    updateHUD();
+    if(S.bonus){
+      lcd(stageName(),S.bonus.type+"ボーナス中",
+          "残り"+S.bonus.left+"ゲーム。ケーキ揃いで15枚。獲得 "+S.bonus.gained+"枚"+
+          (S.bonus.type==="REG"?"。左ティーカップのビタ押しを狙え。":""));
+    }else if(S.bonusPending){
+      lcd(stageName(),S.bonusPending+"ボーナス確定","次のレバーでボーナス開始。");
+    }else if(S.flag&&S.flagAnnounced){
+      lcd(stageName(),"フラグ持ち越し中",
+          (S.flag==="BIG"?"リボン":"足跡")+"を狙え。小役成立時は小役優先。");
+    }else if(S.rtLeft>0){
+      lcd(stageName(),"ふぁみりあタイム中…","残り"+S.rtLeft+"G。ティーカップで上乗せ抽選。");
+    }else{
+      lcd(null,"フリーズ演出デモ終了","実戦では約1/8192で発生し、BIG＋ふぁみりあタイム100Gが確定する。");
+    }
     /* auto switched ON during the demo resumes once it ends */
     if(S.auto&&S.phase==="idle")scheduleAutoResume(300);
   });
