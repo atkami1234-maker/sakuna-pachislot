@@ -2223,9 +2223,13 @@ function checkTenpaiSound(){
   if(hit)SFX.reach();
 }
 /* ================= stage / anticipation / comments ================= */
-function rollStage(){
+function rollStage(force){
   if(S.bonus||S.rtLeft>0)return;
-  if(Math.random()>0.14)return;
+  /* normally only a 14% re-roll per game, but force=true (familia time
+     just ended) always re-rolls from the current flag state, so a stage
+     drawn before the bonus/RT (aquarium omen, stream-room hint) cannot
+     survive into the normal play that follows it */
+  if(!force&&Math.random()>0.14)return;
   var r=Math.random();
   if(S.flag&&!S.flagAnnounced){
     /* omen: aquarium / stream room more likely while a flag is secretly held */
@@ -2653,13 +2657,21 @@ function settle(){
     else if(payout>0&&!inBonus)setLcdFace("smile");
     else setLcdFace(defaultFaceName());
   }
-  rollStage();
+  /* familia time ended on this game (a tea extension above would have
+     pushed rtLeft back over 0): always re-roll the stage from the flag
+     state as it stands now -- held flag or not, bonus just aligned or
+     not -- instead of the normal 14% re-roll, so the pre-bonus stage
+     suggestion never carries over. This runs before the lcd() /
+     updateHUD() paint below, so stageName()/applyStage() already show
+     the new stage, including when auto play continues straight on. */
+  var rtJustEnded=S.inRT&&S.rtLeft<=0;
+  rollStage(rtJustEnded);
   if(inBonus&&S.bonus.left>0&&!sub)
     sub="残り"+S.bonus.left+"ゲーム ／ 獲得 "+S.bonus.gained+"枚";
   /* RT just ended: drop the RT stage before painting, or the LCD keeps
      the stream-room background / bounce / comments after the last game.
      While RT continues rtLeft>0 keeps stageName()/applyStage() in RT. */
-  if(S.inRT&&S.rtLeft<=0)$("comments").innerHTML="";
+  if(rtJustEnded)$("comments").innerHTML="";
   S.inRT=false;
   lcd(stageName(),msgs.join("　"),sub);
   updateHUD(role==="replay"&&payout===3&&!inBonus?"REPLAY":payout);
