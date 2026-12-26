@@ -3026,10 +3026,13 @@ document.addEventListener("keydown",function(e){
   if(el&&(el.tagName==="INPUT"||el.tagName==="TEXTAREA"||el.tagName==="SELECT"||el.isContentEditable))return;
   var k=e.key.toLowerCase();
   if(k===" "){
-    /* Space on a focused button activates that button natively; only
-       pull the lever when focus is not on another control */
+    /* Space on a focused button activates that button natively, and
+       inside a tabpanel (analysis / simulator / how-to, tabindex=0)
+       Space is for scrolling the panel; only pull the lever when
+       focus is not on another control or in a non-game panel */
     if(el&&el!==$("btnLever")&&(el.tagName==="BUTTON"||el.tagName==="A"||
-       el.getAttribute&&el.getAttribute("role")==="button"))return;
+       (el.getAttribute&&el.getAttribute("role")==="button")||
+       (el.closest&&el.closest('[role="tabpanel"]'))))return;
     e.preventDefault();requestLeverPull();
   }
   else if(k==="enter"&&el===$("btnLever")){e.preventDefault();requestLeverPull();}
